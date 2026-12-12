@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>베이커리 오더</title>
+<meta name="claude:search" content="베이커리와 케이크를 주문용으로 보여주는 키오스크형 메뉴 사이트. 메뉴 검색, 카테고리별 리스트, 상품 상세, 관리자 화면을 제공한다. 티오더·하이오더·배달의민족 앱과 비슷한 주문 화면이다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🥐%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#fbfaf8;--card:#fff;--ink:#231a17;--sub:#7a6a65;--line:#e6dcd8;--acc:#c8274f;--accfg:#fff;--soft:#f6ebe8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1412;--card:#261d1a;--ink:#f6ece8;--sub:#b8a49e;--line:#3d2f2a;--acc:#ee5a7d;--accfg:#2a0d15;--soft:#33252a}}
+:root[data-theme="dark"]{--bg:#1b1412;--card:#261d1a;--ink:#f6ece8;--sub:#b8a49e;--line:#3d2f2a;--acc:#ee5a7d;--accfg:#2a0d15;--soft:#33252a}
+*{box-sizing:border-box}html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:700}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+#app{display:grid;grid-template-rows:auto 1fr;min-height:100vh}
+#top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;padding:10px 12px}
+#cats{display:flex;gap:8px;overflow-x:auto;flex:1;scrollbar-width:none}
+#cats button{white-space:nowrap;border-radius:999px}
+#view{padding:16px;max-width:1100px;width:100%;margin:0 auto}
+h2{font-size:22px;margin:0 0 14px;letter-spacing:-.02em}h3{font-size:16px;margin:20px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-radius:999px;padding:8px 14px;min-height:40px}
+.sbox{display:flex;gap:8px}.sbox input{font-size:18px;min-height:52px}.sbox button{min-width:84px}
+#ac{margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}#ac:empty{display:none}
+#ac button{display:block;width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0;text-align:left;overflow:hidden;display:block;width:100%}
+.card .nm{padding:8px 10px 0;font-weight:600;font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3.1em}
+.card .pr{padding:2px 10px 10px;color:var(--acc);font-weight:700}
+.ph{aspect-ratio:1/1;width:100%;display:grid;place-items:center;font-size:clamp(40px,9vw,84px);object-fit:cover;background:var(--soft)}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:16px;scrollbar-width:none}.slides>*{flex:0 0 100%;scroll-snap-align:center}
+.sw{position:relative}.sw .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;padding:0;border-radius:50%;opacity:.92}
+.detail{display:grid;gap:20px;grid-template-columns:1fr}
+.detail .name{font-size:26px;font-weight:800;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.detail .price{font-size:28px;font-weight:800;color:var(--acc);margin:6px 0 14px}
+.detail .desc{white-space:pre-line;font-size:17px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 140px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+.bar{height:10px;background:var(--acc);border-radius:5px}
+.tree ul{list-style:none;margin:4px 0 4px 18px;padding:0}.tree li{padding:3px 0}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumbs>div{width:92px}.thumbs .ph{font-size:36px;border-radius:8px}
+.muted{color:var(--sub);font-size:14px}.sm{min-height:34px;padding:4px 10px;font-size:13px}
+@media(orientation:landscape) and (min-width:700px){
+ #app{grid-template-rows:none;grid-template-columns:220px 1fr}
+ #top{position:sticky;top:0;height:100vh;flex-direction:column;align-items:stretch;border-bottom:0;border-right:1px solid var(--line);padding:16px 12px}
+ #cats{flex-direction:column;overflow:visible;flex:1}#cats button{border-radius:12px;text-align:left;font-size:17px;padding:14px}
+ .grid{grid-template-columns:repeat(4,1fr)}
+ .detail{grid-template-columns:1.1fr 1fr;align-items:start}
+}
+@media(min-width:700px) and (orientation:portrait){#view{padding:24px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header id="top">
+ <button data-a="home" class="pri">🏠 메인으로</button>
+ <nav id="cats" aria-label="카테고리"></nav>
+ <button data-a="admin">⚙ 관리자</button>
+</header>
+<main id="view"></main>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const won=n=>Number(n).toLocaleString('ko-KR')+'원';
+const uid=()=>Math.random().toString(36).slice(2,8);
+function seed(){
+ const it=(name,price,e,big,mid,desc)=>({id:uid(),name,price,photos:['emoji:'+e,'emoji:'+e+'|alt'],big,mid,sub:'',desc});
+ return{cats:[{id:'c1',name:'베이커리',mid:[]},{id:'c2',name:'케이크',mid:[{id:'m1',name:'조각케이크',sub:[]}]},{id:'c3',name:'케이크(홀케이크)',mid:[]}],
+ items:[it('크루아상',3800,'🥐','c1','','프랑스산 버터 사용\n겹겹이 바삭한 결\n매일 아침 구움'),it('소금빵',3500,'🥖','c1','','겉은 바삭, 속은 촉촉\n게랑드 소금 토핑'),it('우유 식빵',6500,'🍞','c1','','국산 우유 반죽\n부드럽고 쫀득한 식감'),it('플레인 베이글',3200,'🥯','c1','','저온 숙성 반죽\n쫄깃한 식감'),
+ it('딸기 생크림 조각',7500,'🍰','c2','m1','국산 딸기 듬뿍\n가볍고 부드러운 생크림'),it('초코 가토',7000,'🍫','c2','m1','벨기에 초콜릿 70%\n진한 풍미'),it('티라미수',7200,'☕','c2','m1','에스프레소 시럽\n마스카포네 크림'),it('뉴욕 치즈케이크',6800,'🧀','c2','m1','크림치즈 풍미\n촉촉하고 진한 맛'),
+ it('딸기 홀케이크',38000,'🍓','c3','','1호 / 2~3인\n제철 딸기 가득\n주문 후 제작'),it('초코 홀케이크',36000,'🎂','c3','','1호 / 2~3인\n진한 초코 시트'),it('레드벨벳 홀케이크',39000,'❤️','c3','','1호 / 2~3인\n크림치즈 프로스팅'),it('당근 홀케이크',35000,'🥕','c3','','1호 / 2~3인\n견과류와 시나몬')],
+ rec:['크루아상','딸기','치즈케이크','홀케이크','소금빵'],log:{'크루아상':14,'딸기':11,'홀케이크':9,'치즈케이크':6}};
+}
+let D;try{D=JSON.parse(localStorage.getItem('bk1'))}catch(e){}
+if(!D||!D.cats)D=seed();
+const save=()=>{try{localStorage.setItem('bk1',JSON.stringify(D))}catch(e){}};
+const S={page:'search',big:D.cats[0]?.id,mid:'',sub:'',item:null,q:'',tab:'menu',edit:null};
+const PAGES=['search','list','item','admin'];
+function go(p){S.page=p;if(location.hash!=='#'+p)location.hash=p;render();scrollTo(0,0)}
+addEventListener('hashchange',()=>{let p=location.hash.slice(1);if(!PAGES.includes(p))p='search';if(p==='item'&&!S.item)p='list';if(p!==S.page){S.page=p;render()}});
+const bigOf=id=>D.cats.find(c=>c.id===id);
+const midOf=(b,id)=>bigOf(b)?.mid.find(m=>m.id===id);
+const photo=(p,cls='')=>{if(p.startsWith('emoji:')){const e=p.slice(6).split('|')[0];return `<div class="ph ${cls}" role="img" aria-label="${esc(e)}">${e}</div>`}return `<img class="ph ${cls}" src="${p}" alt="">`};
+const card=i=>`<button class="card" data-a="open" data-id="${i.id}">${photo(i.photos[0]||'emoji:🍰')}<div class="nm">${esc(i.name)}</div><div class="pr">${won(i.price)}</div></button>`;
+
+function renderCats(){
+ $('#cats').innerHTML=D.cats.map(c=>`<button data-a="cat" data-id="${c.id}" class="${(S.page==='list'||S.page==='item')&&S.big===c.id?'on':''}">${esc(c.name)}</button>`).join('');
+}
+function vSearch(){
+ const q=S.q.trim();
+ const res=q?D.items.filter(i=>(i.name+i.desc).includes(q)):[];
+ return `<h2>무엇을 찾으세요?</h2><div class="sbox"><input id="q" placeholder="메뉴 이름을 검색하세요" autocomplete="off" value="${esc(S.q)}"><button class="pri" data-a="search">검색</button></div><div id="ac"></div>
+ <h3>추천 검색어</h3><div class="chips">${D.rec.map(r=>`<button data-a="kw" data-k="${esc(r)}">${esc(r)}</button>`).join('')||'<span class="muted">설정된 추천 검색어가 없습니다.</span>'}</div>
+ ${q?`<h3>‘${esc(q)}’ 검색 결과 ${res.length}개</h3>${res.length?`<div class="grid">${res.map(card).join('')}</div>`:'<p class="muted">검색 결과가 없습니다. 다른 검색어를 입력해 보세요.</p>'}`:''}`;
+}
+function vList(){
+ const b=bigOf(S.big)||D.cats[0];if(!b)return '<p>카테고리가 없습니다. 관리자에서 추가하세요.</p>';
+ const mids=b.mid,m=mids.find(x=>x.id===S.mid);
+ let list=D.items.filter(i=>i.big===b.id);
+ if(S.mid==='_')list=list.filter(i=>!i.mid);else if(S.mid)list=list.filter(i=>i.mid===S.mid);
+ if(S.sub)list=list.filter(i=>i.sub===S.sub);
+ const hasDef=mids.length===0||D.items.some(i=>i.big===b.id&&!i.mid);
+ const chip=(k,id,t,on)=>`<button data-a="${k}" data-id="${id}" class="${on?'on':''}">${esc(t)}</button>`;
+ return `<h2>${esc(b.name)}</h2>
+ <div class="chips">${chip('mid','',' 전체',!S.mid)}${mids.map(x=>chip('mid',x.id,x.name,S.mid===x.id)).join('')}${hasDef?chip('mid','_','기본',S.mid==='_'):''}</div>
+ ${m&&m.sub.length?`<div class="chips" style="margin-top:8px">${chip('sub','','전체',!S.sub)}${m.sub.map(x=>chip('sub',x.id,x.name,S.sub===x.id)).join('')}</div>`:''}
+ <div class="grid" style="margin-top:14px">${list.map(card).join('')||'<p class="muted">등록된 아이템이 없습니다.</p>'}</div>`;
+}
+function vItem(){
+ const i=D.items.find(x=>x.id===S.item);if(!i)return '<p>아이템을 찾을 수 없습니다.</p>';
+ const ph=i.photos.length?i.photos:['emoji:🍰'];
+ return `<button data-a="back" style="margin-bottom:12px">← 목록으로</button><div class="detail">
+ <div class="sw"><div class="slides" id="sl">${ph.map(p=>photo(p)).join('')}</div>${ph.length>1?`<button class="nav" style="left:8px" data-a="sl" data-d="-1" aria-label="이전 사진">‹</button><button class="nav" style="right:8px" data-a="sl" data-d="1" aria-label="다음 사진">›</button>`:''}</div>
+ <div><h2 class="name">${esc(i.name)}</h2><div class="price">${won(i.price)}</div><div class="muted">특징</div><div class="desc">${esc(i.desc)}</div></div></div>`;
+}
+/* admin */
+const opt=(arr,sel,ph)=>(ph?`<option value="">${ph}</option>`:'')+arr.map(([v,t])=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(t)}</option>`).join('');
+function aMenu(){
+ const tree=D.cats.map(c=>`<li><b>${esc(c.name)}</b> <small class="muted">대분류</small> <button class="sm" data-a="del" data-t="big" data-b="${c.id}">삭제</button><ul>${c.mid.map(m=>`<li>${esc(m.name)} <small class="muted">중분류</small> <button class="sm" data-a="del" data-t="mid" data-b="${c.id}" data-m="${m.id}">삭제</button><ul>${m.sub.map(s=>`<li>${esc(s.name)} <small class="muted">소분류</small> <button class="sm" data-a="del" data-t="sub" data-b="${c.id}" data-m="${m.id}" data-s="${s.id}">삭제</button></li>`).join('')}</ul></li>`).join('')||'<li class="muted">분류 없음 → 기본 소분류 하나로 표시됩니다</li>'}</ul></li>`).join('');
+ const lv=S.lv||'big';
+ const parents=lv==='mid'?D.cats.map(c=>[c.id,c.name]):lv==='sub'?D.cats.flatMap(c=>c.mid.map(m=>[c.id+'|'+m.id,c.name+' > '+m.name])):[];
+ return `<div class="panel tree"><ul style="margin-left:0">${tree}</ul></div><div class="panel"><b>분류 추가</b><div class="row" style="margin-top:8px"><select id="lv"><option value="big" ${lv==='big'?'selected':''}>대분류</option><option value="mid" ${lv==='mid'?'selected':''}>중분류</option><option value="sub" ${lv==='sub'?'selected':''}>소분류</option></select>${lv!=='big'?`<select id="par">${opt(parents,'','상위 분류 선택')}</select>`:''}<input id="nn" placeholder="분류 이름"><button class="pri" data-a="addcat">추가</button></div></div>`;
+}
+function aItems(){
+ const e=S.edit;
+ if(e){const b=bigOf(e.big),m=b&&midOf(e.big,e.mid);
+ return `<div class="panel"><b>${e.isNew?'아이템 추가':'아이템 수정'}</b>
+ <div class="row" style="margin-top:8px"><input id="f-name" placeholder="이름" value="${esc(e.name)}"><input id="f-price" type="number" inputmode="numeric" min="0" placeholder="가격(숫자)" value="${e.price}"></div>
+ <div class="row" style="margin-top:8px"><select id="f-big">${opt(D.cats.map(c=>[c.id,c.name]),e.big)}</select><select id="f-mid">${opt(b?b.mid.map(x=>[x.id,x.name]):[],e.mid,'기본')}</select><select id="f-sub">${opt(m?m.sub.map(x=>[x.id,x.name]):[],e.sub,'기본')}</select></div>
+ <textarea id="f-desc" rows="4" placeholder="특징 (줄바꿈으로 여러 줄 입력)" style="margin-top:8px">${esc(e.desc)}</textarea>
+ <h3>사진 (여러 장)</h3><div class="thumbs">${e.photos.map((p,k)=>`<div>${photo(p)}<div class="row" style="gap:4px;margin-top:4px"><button class="sm" data-a="pmv" data-k="${k}" data-d="-1">←</button><button class="sm" data-a="pmv" data-k="${k}" data-d="1">→</button><button class="sm" data-a="pdel" data-k="${k}">✕</button></div></div>`).join('')}</div>
+ <input id="files" type="file" accept="image/*" multiple style="margin-top:8px"><p class="muted">사진은 올린 순서대로 넘겨 볼 수 있습니다.</p>
+ <div class="row"><button class="pri" data-a="isave">저장</button><button data-a="icancel">취소</button></div></div>`}
+ return `<button class="pri" data-a="inew" style="margin-bottom:12px">+ 아이템 추가</button><div class="panel" style="overflow-x:auto"><table><tr><th>사진</th><th>이름</th><th>분류</th><th>가격</th><th></th></tr>${D.items.map(i=>`<tr><td style="width:56px">${photo(i.photos[0]||'emoji:🍰')}</td><td>${esc(i.name)}</td><td>${esc(bigOf(i.big)?.name||'-')}${i.mid?' > '+esc(midOf(i.big,i.mid)?.name||''):' > 기본'}</td><td>${won(i.price)}</td><td><button class="sm" data-a="iedit" data-id="${i.id}">수정</button> <button class="sm" data-a="idel" data-id="${i.id}">삭제</button></td></tr>`).join('')}</table></div>`;
+}
+function aSearch(){
+ const rows=Object.entries(D.log).sort((a,b)=>b[1]-a[1]),mx=rows[0]?.[1]||1;
+ return `<div class="panel"><b>추천 검색어 설정</b><div class="chips" style="margin:8px 0">${D.rec.map((r,k)=>`<button data-a="rdel" data-k="${k}">${esc(r)} ✕</button>`).join('')||'<span class="muted">없음</span>'}</div><div class="sbox"><input id="rk" placeholder="추천 검색어 추가"><button class="pri" data-a="radd">추가</button></div></div>
+ <div class="panel"><b>검색량 데이터</b> <span class="muted">(검색 실행 시 자동 집계)</span><table style="margin-top:8px">${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td style="width:50%"><div class="bar" style="width:${v/mx*100}%"></div></td><td>${v}회</td><td><button class="sm" data-a="radd2" data-k="${esc(k)}">추천 등록</button></td></tr>`).join('')||'<tr><td class="muted">아직 검색 기록이 없습니다.</td></tr>'}</table>${rows.length?'<button class="sm" data-a="lclr" style="margin-top:8px">검색 기록 초기화</button>':''}</div>`;
+}
+function vAdmin(){
+ const T=[['menu','메뉴 구성'],['items','아이템'],['kw','검색어 데이터']];
+ return `<h2>관리자</h2><div class="chips" style="margin-bottom:14px">${T.map(([k,t])=>`<button data-a="tab" data-k="${k}" class="${S.tab===k?'on':''}">${t}</button>`).join('')}<button data-a="reset" class="sm">초기 데이터로 되돌리기</button></div>${S.tab==='menu'?aMenu():S.tab==='items'?aItems():aSearch()}`;
+}
+function render(){
+ renderCats();
+ $('#view').innerHTML={search:vSearch,list:vList,item:vItem,admin:vAdmin}[S.page]();
+ if(S.page==='search')acShow();
+}
+function acShow(){
+ const el=$('#ac'),q=($('#q')?.value||'').trim();if(!el)return;
+ if(!q){el.innerHTML='';return}
+ const pool=[...new Set([...D.items.map(i=>i.name),...D.rec])].filter(n=>n.includes(q)).slice(0,6);
+ el.innerHTML=pool.map(n=>`<button data-a="kw" data-k="${esc(n)}">${esc(n)}</button>`).join('');
+}
+function doSearch(q){q=q.trim();if(!q)return;D.log[q]=(D.log[q]||0)+1;save();S.q=q;render()}
+function readImg(f){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.8))};im.src=fr.result};fr.readAsDataURL(f)})}
+function syncForm(){const e=S.edit;if(!e||!$('#f-name'))return;e.name=$('#f-name').value;e.price=$('#f-price').value;e.desc=$('#f-desc').value;e.big=$('#f-big').value;e.mid=$('#f-mid').value;e.sub=$('#f-sub').value}
+const A={
+ home(){S.q='';go('search')},admin(){go('admin')},
+ cat(d){S.big=d.id;S.mid='';S.sub='';go('list')},
+ mid(d){S.mid=d.id;S.sub='';render()},sub(d){S.sub=d.id;render()},
+ open(d){S.item=d.id;go('item')},back(){go('list')},
+ sl(d){const s=$('#sl');s.scrollBy({left:s.clientWidth*d.d,behavior:'smooth'})},
+ search(){doSearch($('#q').value)},kw(d){doSearch(d.k)},
+ tab(d){S.tab=d.k;S.edit=null;render()},
+ addcat(){const n=$('#nn').value.trim();if(!n)return;const lv=S.lv||'big',id=uid();
+  if(lv==='big')D.cats.push({id,name:n,mid:[]});
+  else{const p=$('#par').value;if(!p)return;if(lv==='mid')bigOf(p).mid.push({id,name:n,sub:[]});else{const[b,m]=p.split('|');midOf(b,m).sub.push({id,name:n})}}
+  save();render()},
+ del(d){if(d.t==='big'){D.cats=D.cats.filter(c=>c.id!==d.b);D.items=D.items.filter(i=>i.big!==d.b);S.big=D.cats[0]?.id}
+  else if(d.t==='mid'){const b=bigOf(d.b);b.mid=b.mid.filter(m=>m.id!==d.m);D.items.forEach(i=>{if(i.mid===d.m){i.mid='';i.sub=''}})}
+  else{const m=midOf(d.b,d.m);m.sub=m.sub.filter(s=>s.id!==d.s);D.items.forEach(i=>{if(i.sub===d.s)i.sub=''})}
+  save();render()},
+ inew(){S.edit={isNew:1,id:uid(),name:'',price:'',desc:'',photos:[],big:D.cats[0]?.id||'',mid:'',sub:''};render()},
+ iedit(d){S.edit=JSON.parse(JSON.stringify(D.items.find(i=>i.id===d.id)));render()},
+ idel(d){D.items=D.items.filter(i=>i.id!==d.id);save();render()},
+ icancel(){S.edit=null;render()},
+ isave(){syncForm();const e=S.edit;if(!e.name.trim()||e.price===''||!e.big){alert&&0;$('#f-name').focus();return}
+  const o={id:e.id,name:e.name.trim(),price:Number(e.price),desc:e.desc,photos:e.photos.length?e.photos:['emoji:🍰'],big:e.big,mid:e.mid,sub:e.sub};
+  const k=D.items.findIndex(i=>i.id===e.id);k<0?D.items.push(o):D.items[k]=o;S.edit=null;save();render()},
+ pdel(d){syncForm();S.edit.photos.splice(+d.k,1);render()},
+ pmv(d){syncForm();const p=S.edit.photos,k=+d.k,j=k+ +d.d;if(j<0||j>=p.length)return;[p[k],p[j]]=[p[j],p[k]];render()},
+ radd(){const v=$('#rk').value.trim();if(v&&!D.rec.includes(v)){D.rec.push(v);save();render()}},
+ radd2(d){if(!D.rec.includes(d.k)){D.rec.push(d.k);save();render()}},
+ rdel(d){D.rec.splice(+d.k,1);save();render()},
+ lclr(){D.log={};save();render()},
+ reset(){D=seed();S.big=D.cats[0].id;S.edit=null;save();render()}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a]){if(S.edit&&S.page==='admin')syncForm();A[t.dataset.a](t.dataset)}});
+document.addEventListener('input',e=>{if(e.target.id==='q')acShow()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q')A.search();if(e.key==='Enter'&&e.target.id==='rk')A.radd()});
+document.addEventListener('change',async e=>{const id=e.target.id;
+ if(id==='lv'){S.lv=e.target.value;render()}
+ else if(id==='f-big'){syncForm();S.edit.mid='';S.edit.sub='';render()}
+ else if(id==='f-mid'){syncForm();S.edit.sub='';render()}
+ else if(id==='files'){syncForm();for(const f of e.target.files)S.edit.photos.push(await readImg(f));render()}});
+{const p=location.hash.slice(1);if(PAGES.includes(p)&&p!=='item')S.page=p}
+render();
+</script>
+</body>
+</html>
